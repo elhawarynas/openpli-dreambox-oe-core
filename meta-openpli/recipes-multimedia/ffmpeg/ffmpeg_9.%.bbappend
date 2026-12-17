@@ -1,6 +1,41 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-SRC_URI += "file://0001-makefile-add-demux-header.patch \
+# The OE-Alliance fork carries the target patches and parallel make fixes.
+inherit gitpkgv
+
+PV:class-target = "9.0.3+git"
+PR:class-target = "r1"
+SRCREV:class-target = "${AUTOREV}"
+SRC_URI:class-target = "git://github.com/oe-alliance/FFmpeg.git;protocol=https;branch=release/9.0-oe"
+
+# GITPKGV already contains the revision. Do not append BitBake's SRCPV again.
+python package_setup_pkgv:class-target() {
+    d.setVar("PKGV", d.getVar("PV") + d.getVar("GITPKGV"))
+}
+
+# The SONAME determines the ABI package (e.g. libavcodec63). Do not pin
+# consumers or FFmpeg's own tools and libraries to a particular Git build.
+python package_do_shlibs:append:class-target() {
+    from pathlib import Path
+
+    version = d.getVar("PKGV")
+    for provider in Path(d.getVar("SHLIBSWORKDIR")).glob("*.list"):
+        # Let OE map unversioned dependencies to the ABI name at package write time.
+        alias = "RPROVIDES:" + provider.stem
+        if (d.getVar(alias) or "").strip() == f"{provider.stem} (={version})":
+            d.delVar(alias)
+        provider.write_text(provider.read_text().replace(":" + version + "\n", ":\n"))
+    for deps in Path(d.getVar("PKGDEST")).glob("*.shlibdeps"):
+        deps.write_text(deps.read_text().replace(" (>= " + version + ")", ""))
+}
+
+# The fork's nearest local tag can be n6.2-dev. Use the release identifier
+# shipped in the source tree, as in the upstream release tarballs.
+do_configure:prepend:class-target() {
+    cp ${S}/RELEASE ${S}/VERSION
+}
+
+SRC_URI:append:class-native = " file://0001-makefile-add-demux-header.patch \
             file://0002-fix-mpegts.patch \
             file://0003-allow-to-choose-rtmp-impl-at-runtime.patch \
             file://0004-hls-replace-key-uri.patch \
