@@ -247,6 +247,7 @@ def get_crashaddr(d):
 
 EXTRA_OECONF = "\
 	--with-libsdl=no --with-boxtype=${MACHINE} \
+	--with-machinebuild="${MACHINEBUILD}" \
 	--enable-dependency-tracking \
 	ac_cv_prog_c_openmp=-fopenmp \
 	--with-gstversion=1.0 \
@@ -262,8 +263,7 @@ EXTRA_OECONF = "\
 	${@bb.utils.contains("MACHINE_FEATURES", "colorlcd390", "--with-colorlcd390" , "", d)} \
 	${@bb.utils.contains("MACHINE_FEATURES", "colorlcd400", "--with-colorlcd400" , "", d)} \
 	${@bb.utils.contains("MACHINE_FEATURES", "nolcd", "--with-nolcd" , "", d)} \
-	${@bb.utils.contains("MACHINE_FEATURES", "e2egl", "--with-egl --with-gles" , "", d)} \
-	${@bb.utils.contains("MACHINE_FEATURES", "skins1440", "--with-egl" , "", d)} \
+	${@bb.utils.contains("MACHINE_FEATURES", "e2egl", "--with-egl" , "", d)} \
 	"
 
 # Save po files
@@ -322,13 +322,10 @@ python populate_packages:prepend() {
     do_split_packages(d, enigma2_podir, '^(\w+)/[a-zA-Z0-9_/]+.*$', 'enigma2-locale-%s', '%s', recursive=True, match_path=True, prepend=True, extra_depends="enigma2")
 }
 
-RRECOMMENDS:${PN}:append:dm900 = " enigma2-plugin-systemplugins-fsblupdater"
-RRECOMMENDS:${PN}:append:dm920 = " enigma2-plugin-systemplugins-fsblupdater"
-RRECOMMENDS:${PN}:append:dreamone = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup enigma2-plugin-extensions-quadpip"
-RRECOMMENDS:${PN}:append:dreamtwo = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup enigma2-plugin-extensions-quadpip"
+RRECOMMENDS:${PN}:append:dm7252s = " enigma2-plugin-systemplugins-fsblupdater"
+RRECOMMENDS:${PN}:append:dms922x = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup enigma2-plugin-extensions-quadpip"
 RRECOMMENDS:${PN}:append:dm7080 = " enigma2-plugin-systemplugins-bluetoothsetup"
-RRECOMMENDS:${PN}:append:dm900 = " enigma2-plugin-systemplugins-bluetoothsetup"
-RRECOMMENDS:${PN}:append:dm920 = " enigma2-plugin-systemplugins-bluetoothsetup"
+RRECOMMENDS:${PN}:append:dm7252s = " enigma2-plugin-systemplugins-bluetoothsetup"
 
 # Fix QA build-deps errors for wrapper sub-packages
 # These are runtime-only dependencies, not needed at enigma2 build time

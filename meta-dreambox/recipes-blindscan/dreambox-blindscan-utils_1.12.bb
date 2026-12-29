@@ -1,7 +1,7 @@
 SUMMARY = "Utilities needed to do transponder blindscan with dreambox dvb receivers"
 require conf/license/license-close.inc
 
-PACKAGE_ARCH = "${MACHINE_ARCH}"
+PACKAGE_ARCH = "${MACHINEBUILD}"
 
 PROVIDES += "virtual/blindscan-dvbs virtual/blindscan-dvbc"
 RPROVIDES:${PN} += "virtual-blindscan-dvbs virtual-blindscan-dvbc"
@@ -32,7 +32,7 @@ do_install() {
     cp -r * ${D}
 }
 
-INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_STRIP = True
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 
 INSANE_SKIP = "ldflags 32bit-time"

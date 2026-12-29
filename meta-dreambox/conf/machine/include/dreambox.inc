@@ -6,7 +6,7 @@ OPTIONAL_BSP_PACKAGES += "dreambox-buildimage"
 BRAND_OEM = "dreambox"
 MACHINE_BRAND = "Dreambox"
 
-EXTRA_IMAGEDEPENDS += "dreambox-secondstage-${MACHINE}"
+EXTRA_IMAGEDEPENDS += "dreambox-secondstage-${MACHINEBUILD}"
 
 GLIBC_EXTRA_OECONF = "--with-tls --with-__thread"
 
@@ -20,7 +20,7 @@ require conf/machine/include/soc-family.inc
 require conf/machine/box-hardware.inc
 
 MACHINE_EXTRA_RRECOMMENDS += " \
-    gstreamer1.0-plugin-subsink \
+    gstreamer1.0-plugin-dvbmediasink \
     gstreamer1.0-libav \
     kernel-module-cifs \
     kernel-module-autofs4 \
@@ -43,7 +43,7 @@ MACHINE_FEATURES += "dreambox alsa usbhost 3dtv switchoff tpm blindscan-dvbs box
 # Add "dreambox" override for recipes
 MACHINEOVERRIDES .= ":dreambox"
 
-PREFERRED_PROVIDER_virtual/bootloader = "dreambox-secondstage-${MACHINE}"
+PREFERRED_PROVIDER_virtual/bootloader = "dreambox-secondstage-${MACHINEBUILD}"
 PREFERRED_PROVIDER_virtual/kernel = "linux-dreambox"
 PREFERRED_PROVIDER_virtual/kodi = "stb-kodi-${MACHINE}"
 

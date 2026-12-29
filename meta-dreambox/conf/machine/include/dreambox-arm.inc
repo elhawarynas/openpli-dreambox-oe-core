@@ -35,7 +35,7 @@ MACHINE_EXTRA_RRECOMMENDS += " \
     "
 
 MACHINE_ESSENTIAL_EXTRA_RDEPENDS += "\
-    dreambox-dvb-modules-${MACHINE} \
+    dreambox-dvb-modules-${MACHINEBUILD} \
     "
 
 MACHINE_FEATURES += "dreambox alsa usbhost 3dtv switchoff blindscan-dvbs boxmodel"

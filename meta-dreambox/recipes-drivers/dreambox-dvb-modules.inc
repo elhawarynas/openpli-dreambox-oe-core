@@ -5,7 +5,7 @@ PRIORITY = "required"
 INC_PR = "r9"
 require conf/license/license-close.inc
 
-PRECOMPILED_ARCH ?= "${MACHINE}"
+PRECOMPILED_ARCH ?= "${MACHINEBUILD}"
 PRECOMPILED_VERSION ?= "${PV}"
 
 DREAMBOX_DVB_MODULES_MIRROR ?= "https://source.mynonpublic.com/dreambox"
@@ -28,8 +28,8 @@ do_compile() {
 do_populate_sysroot() {
 }
 
-INHIBIT_PACKAGE_STRIP = "1"
-INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_PACKAGE_STRIP = True
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 
 do_install() {
     install -d ${D}${sysconfdir}/modules-load.d
@@ -48,7 +48,7 @@ do_install:append:dm8000() {
 PACKAGES = "${PN}"
 
 RDEPENDS:${PN} += " \
-    dreambox-secondstage-${MACHINE} \
+    dreambox-secondstage-${MACHINEBUILD} \
     kernel-vmlinux \
     kernel-module-snd-pcm \
 "

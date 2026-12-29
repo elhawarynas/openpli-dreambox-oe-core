@@ -66,10 +66,11 @@ IMAGE_INSTALL = " \
 	cifs-utils \
 	cronie \
 	chrony \
-	e2-route-metric \
 	coreutils-stdbuf \
+	dmxcsa \
 	distro-feed-configs \
 	dropbear \
+	e2-route-metric \
 	sshx \
 	iw \
 	socketdaemon \
@@ -195,4 +196,4 @@ ssh_allow_empty_password () {
 license_create_manifest() {
 }
 
-ROOTFS_POSTPROCESS_COMMAND += "removeopkgleftovers "
+ROOTFS_POSTPROCESS_COMMAND += "removeopkgleftovers"

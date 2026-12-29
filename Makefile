@@ -33,8 +33,26 @@ NR_CPU := $(shell [ -f /proc/cpuinfo ] && grep -c '^processor\s*:' /proc/cpuinfo
 BB_NUMBER_THREADS ?= $(NR_CPU)
 PARALLEL_MAKE ?= -j $(NR_CPU)
 
+SITE_MACHINE := $(shell if [ -f "$(CURDIR)/site.conf" ]; then sed -n 's/^[[:space:]]*MACHINE[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$(CURDIR)/site.conf" | tail -1; fi)
+SITE_MACHINEBUILD := $(shell if [ -f "$(CURDIR)/site.conf" ]; then sed -n 's/^[[:space:]]*MACHINEBUILD[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$(CURDIR)/site.conf" | tail -1; fi)
+
+REQUESTED_MACHINE := $(if $(strip $(MACHINE)),$(MACHINE),$(SITE_MACHINE))
+MACHINEBUILD ?= $(if $(strip $(SITE_MACHINEBUILD)),$(SITE_MACHINEBUILD),$(REQUESTED_MACHINE))
+
+MACHINE_CONF := $(shell if [ -n "$(MACHINEBUILD)" ]; then grep -l "^\# MACHINEBUILDS:.*\b$(MACHINEBUILD)\b" $(CURDIR)/meta-dreambox/conf/machine/*.conf 2>/dev/null | head -1; fi)
+
+ifneq ($(strip $(REQUESTED_MACHINE)),)
+	ifneq ($(strip $(MACHINE_CONF)),)
+		override MACHINE := $(basename $(notdir $(MACHINE_CONF)))
+	else
+		override MACHINE := $(REQUESTED_MACHINE)
+	endif
+endif
+
+export MACHINE MACHINEBUILD
+
 XSUM ?= md5sum
-ONLINECHECK_URL ?= "http://google.com"
+ONLINECHECK_URL ?= "https://github.com"
 ONLINECHECK_TIMEOUT ?= 2
 
 BUILD_DIR = $(CURDIR)/build
@@ -105,11 +123,11 @@ initialize: init
 init: $(BBLAYERS) $(CONFFILES)
 
 image: init
-	@echo 'Building image for $(MACHINE)'
+	@echo 'Building image for $(MACHINEBUILD)'
 	@. $(TOPDIR)/env.source && cd $(TOPDIR) && bitbake openpli-enigma2-image
 
 feed: init
-	@echo 'Building feed for $(MACHINE)'
+	@echo 'Building feed for $(MACHINEBUILD)'
 	@. $(TOPDIR)/env.source && cd $(TOPDIR) && bitbake openpli-enigma2-feed
 
 update:
@@ -130,15 +148,15 @@ update:
 .PHONY: all image init initialize update usage
 
 BITBAKE_ENV_HASH := $(call hash, \
-	'BITBAKE_ENV_VERSION = "0"' \
+	'BITBAKE_ENV_VERSION = "2"' \
 	'CURDIR = "$(CURDIR)"' \
 	)
 
 $(TOPDIR)/env.source: $(DEPDIR)/.env.source.$(BITBAKE_ENV_HASH)
 	@echo 'Generating $@'
-	@echo 'export BB_ENV_PASSTHROUGH_ADDITIONS="MACHINE"' > $@
-	@echo 'export BB_ENV_PASSTHROUGH_ADDITIONS="MACHINE BB_SRCREV_POLICY BB_NO_NETWORK"' > $@
+	@echo 'export BB_ENV_PASSTHROUGH_ADDITIONS="MACHINE MACHINEBUILD BB_SRCREV_POLICY BB_NO_NETWORK"' > $@
 	@echo 'export MACHINE' >> $@
+	@echo 'export MACHINEBUILD' >> $@
 	@echo 'export PATH=$(CURDIR)/openembedded-core/scripts:$(CURDIR)/bitbake/bin:$${PATH}' >> $@
 	@echo 'if [[ $$BB_NO_NETWORK -eq 1 ]]; then' >> $@
 	@echo ' export BB_SRCREV_POLICY="cache"' >> $@
@@ -155,7 +173,7 @@ $(TOPDIR)/env.source: $(DEPDIR)/.env.source.$(BITBAKE_ENV_HASH)
 	@echo 'fi' >> $@
 
 OPENPLI_CONF_HASH := $(call hash, \
-	'OPENPLI_CONF_VERSION = "2"' \
+	'OPENPLI_CONF_VERSION = "3"' \
 	'CURDIR = "$(CURDIR)"' \
 	'BB_NUMBER_THREADS = "$(BB_NUMBER_THREADS)"' \
 	'PARALLEL_MAKE = "$(PARALLEL_MAKE)"' \
@@ -167,9 +185,9 @@ OPENPLI_CONF_HASH := $(call hash, \
 $(TOPDIR)/conf/openpli.conf: $(DEPDIR)/.openpli.conf.$(OPENPLI_CONF_HASH)
 	@echo 'Generating $@'
 	@test -d $(@D) || mkdir -p $(@D)
-	@echo 'SSTATE_DIR = "$(SSTATE_DIR)"' >> $@
+	@echo 'SSTATE_DIR = "$(SSTATE_DIR)"' > $@
 	@echo 'TMPDIR = "$(TMPDIR)"' >> $@
-	@echo 'BB_GENERATE_MIRROR_TARBALLS = "0"' >> $@
+	@echo 'BB_GENERATE_MIRROR_TARBALLS = False' >> $@
 	@echo 'BBINCLUDELOGS = "yes"' >> $@
 	@echo 'CONF_VERSION = "2"' >> $@
 	@echo 'DISTRO = "openpli"' >> $@
@@ -177,7 +195,7 @@ $(TOPDIR)/conf/openpli.conf: $(DEPDIR)/.openpli.conf.$(OPENPLI_CONF_HASH)
 	@echo 'USER_CLASSES = "buildstats"' >> $@
 
 LOCAL_CONF_HASH := $(call hash, \
-	'LOCAL_CONF_VERSION = "0"' \
+	'LOCAL_CONF_VERSION = "3"' \
 	'CURDIR = "$(CURDIR)"' \
 	'TOPDIR = "$(TOPDIR)"' \
 	)
@@ -187,9 +205,11 @@ $(TOPDIR)/conf/local.conf: $(DEPDIR)/.local.conf.$(LOCAL_CONF_HASH)
 	@test -d $(@D) || mkdir -p $(@D)
 	@echo 'TOPDIR = "$(TOPDIR)"' > $@
 	@echo 'require $(TOPDIR)/conf/openpli.conf' >> $@
+	@echo "MACHINEBUILD := \"\$${@d.getVar('MACHINEBUILD') or d.getVar('MACHINE') or ''}\"" >> $@
+	@echo "MACHINE := \"\$${@dict(x.split(':') for x in 'dm900:dm7252s dm920:dm7252s dm820:dm7435 dm7080:dm7435 dreamone:dms922x dreamtwo:dms922x dm500hd:dm7405nand dm800se:dm7405nand dm500hdv2:dm7405ubi dm800sev2:dm7405ubi dm7020hdv2:dm7405ubi'.split()).get(d.getVar('MACHINE'), d.getVar('MACHINE') or '')}\"" >> $@
 
 $(TOPDIR)/conf/site.conf: $(CURDIR)/site.conf
-	@ln -s ../../site.conf $@
+	@ln -sf ../../site.conf $@
 
 $(CURDIR)/site.conf:
 	@echo 'SCONF_VERSION = "1"' >> $@

@@ -18,7 +18,7 @@ do_install:append() {
 }
 
 INITSCRIPT_NAME = "${PN}"
-INHIBIT_PACKAGE_STRIP = "1"
+INHIBIT_PACKAGE_STRIP = True
 INITSCRIPT_PARAMS = "start 60 S ."
 
 FILES:${PN}-src += " \
@@ -28,4 +28,4 @@ FILES:${PN}-src += " \
 
 INSANE_SKIP:${PN} += "file-rdeps ldflags"
 
-COMPATIBLE_MACHINE = "^(dreamone|dreamtwo)$"
+COMPATIBLE_MACHINE = "^(dms922x)$"

@@ -8,7 +8,7 @@ PV = "${IMAGE_VERSION}"
 PR = "${BUILD_VERSION}"
 SRCREV = "${AUTOREV}"
 
-SSTATE_SKIP_CREATION = "1"
+SSTATE_SKIP_CREATION = True
 
 SRC_URI = "git://github.com/oe-alliance/enigma2-kernel-module.git;protocol=https;branch=master"
 
@@ -102,9 +102,9 @@ do_configure:prepend(){
     elif [ "${BRAND_OEM}" = "anadol" ]; then
         DRIVERSDATE=`grep "SRCDATE = " ${OEA-META-ANADOL-BASE}/recipes-drivers/anadol-dvb-modules-${MACHINE}.bb | cut -b 12-19`
     elif [ "${BRAND_OEM}" = "dreambox" ]; then
-        if [ "${MACHINE}" = "dm7080" ]; then
+        if [ "${MACHINEBUILD}" = "dm7080" ]; then
             DRIVERSDATE="20190502"
-        elif [ "${MACHINE}" = "dm820" ]; then
+        elif [ "${MACHINEBUILD}" = "dm820" ]; then
             DRIVERSDATE="20181018"
         elif [ "${MACHINE}" = "dm520" ]; then
             DRIVERSDATE="20180222"
@@ -118,10 +118,14 @@ do_configure:prepend(){
             DRIVERSDATE="20151201"
         elif [ "${MACHINE}" = "dm800sev2" ]; then
             DRIVERSDATE="20151201"
-        elif [ "${MACHINE}" = "dm900" ]; then
+        elif [ "${MACHINEBUILD}" = "dm900" ]; then
             DRIVERSDATE="20200226"
-        elif [ "${MACHINE}" = "dm920" ]; then
+        elif [ "${MACHINEBUILD}" = "dm920" ]; then
             DRIVERSDATE="20190830"
+        elif [ "${MACHINEBUILD}" = "dreamone" ]; then
+            DRIVERSDATE="20210518"
+        elif [ "${MACHINEBUILD}" = "dreamtwo" ]; then
+            DRIVERSDATE="20210518"
         else
             DRIVERSDATE="20150618"
         fi
@@ -198,14 +202,14 @@ do_compile() {
 	oe_runmake -C "${STAGING_KERNEL_BUILDDIR}" M="${S}" modules
 }
 
-do_configure[nostamp] = "1"
+do_configure[nostamp] = True
 do_install[vardepsexclude] += "DATE"
 
 print_md5hash() {
 	printf "checksum=%s\n" $(md5sum "$1" | awk '{print $1}')
 }
 
-do_install[nostamp] = "1"
+do_install[nostamp] = True
 
 do_install() {
 	install -d ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/kernel/drivers/enigma

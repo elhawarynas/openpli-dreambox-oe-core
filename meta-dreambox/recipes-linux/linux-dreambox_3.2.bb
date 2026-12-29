@@ -3,10 +3,11 @@ SECTION = "kernel"
 LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://${UNPACKDIR}/linux-${PV}/COPYING;md5=d7810fab7487fb0aad327b76f1be7cd7"
 
-PRECOMPILED_ARCH = "${MACHINE}"
+PRECOMPILED_ARCH = "${MACHINEBUILD}"
+PACKAGE_ARCH = "${MACHINEBUILD}"
 PRECOMPILED_ARCH:dm7020hdv2 = "dm7020hd"
 
-COMPATIBLE_MACHINE = "^(dm500hd|dm500hdv2|dm800se|dm800sev2|dm7020hd|dm7020hdv2|dm8000)$"
+COMPATIBLE_MACHINE = "^(dm7405nand|dm7405ubi|dm7020hd|dm8000)$"
 
 inherit kernel machine_kernel_pr kernel-fixups
 
@@ -71,6 +72,25 @@ SRC_URI = " \
     file://cfg80211-backport-external-auth-3.2.patch \
 "
 
+export KCFLAGS = " -std=gnu17 \
+                   -Wno-error=incompatible-pointer-types \
+                   -Wno-error=declaration-missing-parameter-type \
+                   -Wno-error=unused-label \
+                   -Wno-error=enum-compare \
+                   -Wno-error=implicit-int \
+                   -Wno-error=stringop-overflow \
+                   -Wno-error=unused-variable \
+                   -Wno-error=int-conversion \
+                   -Wno-error=array-bounds \
+                   -Wno-error=dangling-pointer \
+                   -Wno-error=misleading-indentation \
+                   -Wno-error=array-parameter \
+                   -Wno-error=stringop-overread \
+                   -Wno-error=int-in-bool-context \
+                   -Wno-error=unused-const-variable \
+                   -Wno-error=maybe-uninitialized \
+"
+
 PACKAGES_DYNAMIC = "kernel-*"
 
 # For packages that RDEPEND on particular kernel modules, list the ones built into
@@ -99,7 +119,7 @@ SRC_URI[unionfs.md5sum] = "06e7c9f6cafd49b72184be851116c511"
 SRC_URI[unionfs.sha256sum] = "ce6ffa3c17a11dcca24196c11f6efc95c59b65a5b99958e73e8d4cc8e4b1f1ef"
 
 S = "${UNPACKDIR}/linux-3.2"
-B = "${UNPACKDIR}/build"
+B = "${WORKDIR}/build"
 
 export OS = "Linux"
 KERNEL_OBJECT_SUFFIX = "ko"
@@ -108,25 +128,6 @@ KERNEL_IMAGETYPE = "vmlinux"
 KERNEL_IMAGEDEST = "boot"
 
 FILES:${KERNEL_PACKAGE_NAME}-image = "${KERNEL_IMAGEDEST}/${KERNEL_IMAGETYPE}.gz"
-
-export KCFLAGS = " -std=gnu17 \
-                   -Wno-error=incompatible-pointer-types \
-                   -Wno-error=declaration-missing-parameter-type \
-                   -Wno-error=unused-label \
-                   -Wno-error=enum-compare \
-                   -Wno-error=implicit-int \
-                   -Wno-error=stringop-overflow \
-                   -Wno-error=unused-variable \
-                   -Wno-error=int-conversion \
-                   -Wno-error=array-bounds \
-                   -Wno-error=dangling-pointer \
-                   -Wno-error=misleading-indentation \
-                   -Wno-error=array-parameter \
-                   -Wno-error=stringop-overread \
-                   -Wno-error=int-in-bool-context \
-                   -Wno-error=unused-const-variable \
-                   -Wno-error=maybe-uninitialized \           
-"
 
 kernel_do_configure:prepend() {
 	install -d ${B}/usr
@@ -147,7 +148,6 @@ FILES:${KERNEL_PACKAGE_NAME}-vmlinux = "/boot/vmlinux-${KERNEL_VERSION}*"
 
 do_configure:prepend() {
         sed -e "/^SUBLEVEL = /d" -i ${S}/Makefile
-        sed -i 's/\bconstexpr\b/is_constexpr/g' ${S}/scripts/unifdef.c
 }
 
 pkg_preinst:kernel-image() {
@@ -204,3 +204,4 @@ do_rm_work() {
 # extra tasks
 addtask kernel_link_images after do_compile before do_install
 
+INSANE_SKIP:${PN} = "patch-fuzz"

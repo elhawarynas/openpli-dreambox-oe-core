@@ -24,7 +24,6 @@ OPTIONAL_PACKAGES += " \
 	davfs2 \
 	diffutils \
 	dabstreamer \
-	dmxcsa \
 	dosfstools \
 	dvb-apps \
 	dvblast \
@@ -90,6 +89,7 @@ OPTIONAL_PACKAGES += " \
 	python3-future \
 	python3-fuzzywuzzy \
 	python3-beautifulsoup4 \
+	python3-jinja2 \
 	python3-js2py \
 	python3-ujson \
 	python3-lxml \
@@ -227,6 +227,7 @@ ENIGMA2_OPTIONAL = " \
 	enigma2-plugin-skins-pd1loi-hd-night \
 	enigma2-plugin-skins-pli-hd \
 	enigma2-plugin-skins-pli-hd-fullnight \
+	enigma2-plugin-skins-plifullnightfhd-stein17-mod \
 	enigma2-plugin-skins-plifullnightwqhd-stein17-mod \
 	enigma2-plugin-skins-simple-gray \
 	enigma2-plugin-skins-ax-blue-fhd \
@@ -237,6 +238,10 @@ ENIGMA2_OPTIONAL = " \
 	enigma2-plugin-skins-madmax-impossible \
 	enigma2-plugin-skins-steampunk \
 	enigma2-plugin-skincomponents-weathercomponent \
+	${@bb.utils.contains("MACHINE_FEATURES", "skins1080", "enigma2-plugin-skins-novum-fhd-light", "", d)} \
+	${@bb.utils.contains("MACHINE_FEATURES", "skins1080", "enigma2-plugin-skins-kiddac-1080-onyx", "", d)} \
+	${@bb.utils.contains("MACHINE_FEATURES", "skins1080", "enigma2-plugin-skins-kiddac-1080-slyk-q", "", d)} \
+	${@bb.utils.contains("MACHINE_FEATURES", "skins1080", "enigma2-plugin-skins-kiddac-1080-slyk-r19", "", d)} \
 	enigma2-plugin-security-firewall \
 	enigma2-plugin-drivers-usbserial \
 	enigma2-plugin-extensions-arabicsavior \
@@ -256,10 +261,12 @@ ENIGMA2_OPTIONAL = " \
 	enigma2-plugin-extensions-foreca \
 	enigma2-plugin-extensions-hetweer \
 	enigma2-plugin-extensions-ppanel \
+	enigma2-plugin-extensions-rakutentvcockpit \
 	enigma2-plugin-extensions-netatmo \
 	enigma2-plugin-extensions-serienrecorder \
 	enigma2-plugin-extensions-oscamstatus \
 	enigma2-plugin-extensions-sdgradio \
+	enigma2-plugin-extensions-samsungtvcockpit \
 	enigma2-plugin-systemplugins-dabusb \
 	enigma2-plugin-extensions-subssupport \
 	enigma2-plugin-extensions-xklass \

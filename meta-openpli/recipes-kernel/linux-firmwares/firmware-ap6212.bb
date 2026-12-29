@@ -3,7 +3,6 @@ SECTION = "kernel"
 
 require conf/license/license-close.inc
 
-
 PE = "1"
 
 SRC_URI = "file://ap6212-wifi-firmware.zip \

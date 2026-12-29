@@ -17,7 +17,7 @@ deltask source_date_epoch
 RCONFLICTS:${PN} = "enigma-kernel-module"
 RREPLACES:${PN} = "enigma-kernel-module"
 
-SSTATE_SKIP_CREATION = "1"
+SSTATE_SKIP_CREATION = True
 
 PACKAGE_ARCH = "${MACHINEBUILD}"
 PV = "${DISTRO_VERSION}"
@@ -37,7 +37,7 @@ INFOFILE = "${libdir}/enigma.info"
 RUST_VER = "${@d.getVar('RUSTVERSION').replace('%', '')}"
 UPX_VER = "${@d.getVar('PREFERRED_VERSION_upx').replace('%', '')}"
 
-do_install[nostamp] = "1"
+do_install[nostamp] = True
 
 do_install() {
     # OE version info
@@ -46,9 +46,9 @@ do_install() {
 
     DRIVERSDATE='N/A'
     # machine specific
-    if [ "${MACHINE}" = "dm7080" ]; then
+    if [ "${MACHINEBUILD}" = "dm7080" ]; then
         DRIVERSDATE="20190502"
-    elif [ "${MACHINE}" = "dm820" ]; then
+    elif [ "${MACHINEBUILD}" = "dm820" ]; then
         DRIVERSDATE="20181018"
     elif [ "${MACHINE}" = "dm520" ]; then
         DRIVERSDATE="20180222"
@@ -62,13 +62,13 @@ do_install() {
         DRIVERSDATE="20151201"
     elif [ "${MACHINE}" = "dm800sev2" ]; then
         DRIVERSDATE="20151201"
-    elif [ "${MACHINE}" = "dm900" ]; then
+    elif [ "${MACHINEBUILD}" = "dm900" ]; then
         DRIVERSDATE="20200226"
-    elif [ "${MACHINE}" = "dm920" ]; then
+    elif [ "${MACHINEBUILD}" = "dm920" ]; then
         DRIVERSDATE="20200321"
-    elif [ "${MACHINE}" = "dreamone" ]; then
+    elif [ "${MACHINEBUILD}" = "dreamone" ]; then
         DRIVERSDATE="20230404"
-    elif [ "${MACHINE}" = "dreamtwo" ]; then
+    elif [ "${MACHINEBUILD}" = "dreamtwo" ]; then
         DRIVERSDATE="20230404"
     fi
 
@@ -116,7 +116,7 @@ do_install() {
     printf "mediaservice='${MEDIASERVICE}'\n" >> ${D}${INFOFILE}
     printf "middleflash=${HAVE_MIDDLEFLASH}\n" >> ${D}${INFOFILE}
     printf "mkubifs='${MKUBIFS_ARGS}'\n" >> ${D}${INFOFILE}
-    printf "model='${MACHINE}'\n" >> ${D}${INFOFILE}
+    printf "model='${MACHINEBUILD}'\n" >> ${D}${INFOFILE}
     printf "mtdbootfs='${MTD_BOOTFS}'\n" >> ${D}${INFOFILE}
     printf "mtdkernel='${MTD_KERNEL}'\n" >> ${D}${INFOFILE}
     printf "mtdrootfs='${MTD_ROOTFS}'\n" >> ${D}${INFOFILE}

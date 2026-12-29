@@ -8,11 +8,13 @@ require conf/license/license-gplv2.inc
 
 inherit autotools-brokensep gitpkgv python3targetconfig python3native python3-compileall
 
+export PYTHON_CPPFLAGS = "-I${PYTHON_INCLUDE_DIR}"
+
 PV = "git"
 PKGV = "git${GITPKGV}"
 PR = "r0"
 
-SSTATE_SKIP_CREATION = "1"
+SSTATE_SKIP_CREATION = True
 
 BRANCH = "master"
 
@@ -66,9 +68,9 @@ EXTRA_OECONF = " \
     "
 
 do_configure:prepend() {
-        if [ "${MACHINE}" = "dm7080" ]; then
+        if [ "${MACHINEBUILD}" = "dm7080" ]; then
             DRIVERSDATE="20190502"
-        elif [ "${MACHINE}" = "dm820" ]; then
+        elif [ "${MACHINEBUILD}" = "dm820" ]; then
             DRIVERSDATE="20181018"
         elif [ "${MACHINE}" = "dm520" ]; then
             DRIVERSDATE="20180222"
@@ -82,13 +84,13 @@ do_configure:prepend() {
             DRIVERSDATE="20151201"
         elif [ "${MACHINE}" = "dm800sev2" ]; then
             DRIVERSDATE="20151201"
-        elif [ "${MACHINE}" = "dm900" ]; then
+        elif [ "${MACHINEBUILD}" = "dm900" ]; then
             DRIVERSDATE="20200226"
-        elif [ "${MACHINE}" = "dm920" ]; then
+        elif [ "${MACHINEBUILD}" = "dm920" ]; then
             DRIVERSDATE="20200321"
-        elif [ "${MACHINE}" = "dreamone" ]; then
+        elif [ "${MACHINEBUILD}" = "dreamone" ]; then
             DRIVERSDATE="20230404"
-        elif [ "${MACHINE}" = "dreamtwo" ]; then
+        elif [ "${MACHINEBUILD}" = "dreamtwo" ]; then
             DRIVERSDATE="20230404"
         else
             DRIVERSDATE='N/A'
